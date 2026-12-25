@@ -60,5 +60,16 @@ Phase 4:
 รหัสคือ 7 0
 
 Phase 5:
+ใช้คำสั่งดังนี้
+1.gdb ./bomb
+2.break explode_bomb และ break phase_5 เพื่อกันระเบิดและหยุดที่ phase 5
+3.disassemble phase_5 จะพบ string_length, strings_not_equal และ explode_bomb
+4.สังเกต call string_length ตามด้วย cmp $0x6,%eax แปลว่าต้องใส่ตัวอักษร 6 ตัว
+5.ใน loop มี movzbl และ and $0xf,%edx คือหยิบทีละตัวอักษร แล้วเก็บเฉพาะ 4 bit ล่าง (0–15)
+6.ค่าที่ได้ถูกใช้เป็น index ในคำสั่ง movzbl 0x4024b0(%rdx),%edx เมื่อใช้ x/s 0x4024b0 จะพบตาราง ซึ่ง 16 ตัวแรกคือ maduiersnfotvbyl
+7.ก่อน call strings_not_equal มี mov $0x40245e,%esi เมื่อใช้ x/s 0x40245e จะพบคำเป้าหมาย "flyers"
+8.หา index ของแต่ละตัวในตาราง แล้วเลือกตัวอักษรที่ 4 bit ล่างตรงกับ index นั้น
+
+รหัสคือสตริง "ionefg"
 
 Phase 6:
