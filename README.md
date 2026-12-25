@@ -18,7 +18,7 @@ Phase 2:
 ใช้คำสั่งดังนี้
 1.gdb ./bomb
 2.disassemble phase_2 : จะได้พบกับ instruction
-3.สามารถเช็คตัวรับ input ได้จากการ break read_six_numbers จากนั้นใช้ info registers หา __isoc99_sscanf@plt เพื่อ break
+3.สามารถเช็คตัวรับ input ได้จากการ break read_six_numbers จากนั้นใช้ info registers หา __isoc99_sscanf@plt เพื่อ break แล้ว run
 4.เมื่อ break แล้วลอง x/s ADDRESS ของ rsi จะพบกับ "%d %d %d %d %d %d" ก็คือวิธีใส่เลขรหัส
 5.สังเกตจาก disas ของ phase 2 จะพบว่ามีการ loop หลังจาก read_six_numbers โดยเริ่มนับที่ 0x1 หรือ 1
 6.จากนั้นจะ je ถ้าเลขตรงไม่งั้นจะระเบิด ไปที่ <phase_2+52> ก็คือ rbx ชี้ตัวที่ 2 จากนั้น rbp ชี้ตำแหน่งถัดจากตัวที่ 6 (จุดจบ)
@@ -28,11 +28,10 @@ Phase 2:
 รหัสคือเลข 1 2 4 8 16 32
 
 Phase 3:
-
 ใช้คำสั่งดังนี้
 1.gdb ./bomb
-2.disassemble phase_3 : จะได้พบกับ instruction
-3.สามารถเช็คตัวรับ input ได้จากการใช้ info registers หา __isoc99_sscanf@plt เพื่อ break
+2.disassemble phase_3 : จะได้พบกับ instruction phase_3 explode_bomb
+3.สามารถเช็คตัวรับ input ได้จากการใช้ info registers หา __isoc99_sscanf@plt เพื่อ break แล้ว run
 4.เมื่อ break แล้วลอง x/s ADDRESS ของ rsi จะพบกับ "%d %d" ก็คือวิธีใส่เลขรหัส 2 ตัว
 5.สังเกตจาก disas ของ phase 3 จะพบว่ามีการใส่เลขตัวแรกไว้แล้วก็คือ 0 จาก mov    $0x0,%eax
 6.จากนั้นจะ jg ไปที่ <phase_3+39> เพราะ 0x1 มากกว่า 0x0
@@ -42,7 +41,23 @@ Phase 3:
 
 รหัสคือเลข 0 207
 
-Phase 4:
+Phase 4: 
+ใช้คำสั่งดังนี้
+1.gdb ./bomb
+2.disassemble phase_4 : จะได้พบกับ instruction phase_4 explode_bomb func4
+3.สามารถเช็คตัวรับ input ได้จากการใช้ info registers หา __isoc99_sscanf@plt เพื่อ break แล้ว run
+4.เมื่อ break แล้วลอง x/s ADDRESS ของ rsi จะพบกับ "%d %d" ก็คือวิธีใส่เลขรหัส 2 ตัว
+5.สังเกตจาก disas ของ phase 4 จะพบว่ามีการเข้าฟังก์ชันพร้อมตัวเลขที่บอกว่า cmpl   $0xe,0x8(%rsp) ไม่เกิน 14 ที่ jbe    0x40103a <phase_4+46>
+6.จากนั้นจะพบว่ามีการเตรียมเลข edx, esi, edi โดยเราทราบว่า edx = 14 และ esi = 0 และ edi คือค่าตัวแรก เข้าไปใน func4
+7.ภายใน func4 จะพบกับ function หาร 2 จาก shr/add/sar
+8.ใน func4 จะคำนวณค่ากลาง mid = lo + (hi - lo) / 2 แล้วเทียบกับตัวเลขตัวแรก (x) ลักษณะเป็น binary search แบบ recursive
+ถ้า mid > x จะค้นครึ่งซ้าย (hi = mid - 1) แล้ว return 2 * ผลลัพธ์
+ถ้า mid < x จะค้นครึ่งขวา (lo = mid + 1) แล้ว return 2 * ผลลัพธ์ + 1
+ถ้า mid == x จะ return 0
+9.มื่อกลับมาที่ phase_4 จะมีการตรวจ test %eax,%eax ถ้าค่าที่ return มาไม่เป็น 0 จะเรียก explode_bomb ดังนั้นต้องเลือกตัวแรกที่ไม่ทำให้ค้นครึ่งขวาเลย ได้แก่ 0, 1, 3, 7
+10.จากนั้นตรวจตัวที่สองด้วย cmpl $0x0,0xc(%rsp) จึงต้องใส่ตัวที่สองเป็น 0
+
+รหัสคือ 7 0
 
 Phase 5:
 
